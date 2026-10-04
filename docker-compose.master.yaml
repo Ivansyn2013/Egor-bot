@@ -105,6 +105,7 @@ services:
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/1
       CELERY_TASK_ALWAYS_EAGER: "False"
+      MAIL_SYNC_FALLBACK: "True"
       REDIS_URL: redis://redis:6379/0
     volumes:
       - "${MEDIA_HOST_PATH}:/app/media"
@@ -155,6 +156,7 @@ services:
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/1
       CELERY_TASK_ALWAYS_EAGER: "False"
+      MAIL_SYNC_FALLBACK: "True"
       REDIS_URL: redis://redis:6379/0
     volumes:
       - "${MEDIA_HOST_PATH}:/app/media"
@@ -163,11 +165,13 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      # Start with API, but do not block forever if admin healthcheck flaps
       admin_bot:
-        condition: service_healthy
-    # No migrations here — admin_bot entrypoint owns schema; worker only runs tasks
-    entrypoint: ["celery"]
+        condition: service_started
+    # Wait for Redis, then run worker (no migrations here)
+    entrypoint: ["/bin/sh", "/app/shell_scripts/celery_entrypoint.sh"]
     command:
+      - /opt/venv/bin/celery
       - -A
       - bot_admin
       - worker

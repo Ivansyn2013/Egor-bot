@@ -1,4 +1,4 @@
-from models import Base
+from models.subscribers import Base
 
 
 def create_all(engine):
@@ -9,7 +9,8 @@ def drop_all(engine):
     Base.metadata.drop_all(engine)
     return engine
 
-if __name__ == '__main__':
-    from models import Base, engine
-    #create_all(engine)
+
+if __name__ == "__main__":
+    from models import engine
+
     drop_all(engine)
